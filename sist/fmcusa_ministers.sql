@@ -1,3 +1,9 @@
+/*
+Export file to "114. datagroup - fmcusa ministers.csv"
+NULL values must be blank, sist import treats NULL as str
+*/
+
+
 WITH min_ids AS (
     SELECT DISTINCT 
         minister_id
@@ -41,7 +47,9 @@ id_and_key AS(
 )
 
 SELECT
-    id_and_key.minister_id,
+    NULL AS id,
+    id_and_key.minister_id AS external_id,
+    id_and_key.minister_id AS minister_id,
     COALESCE(ms.name_yearbook, cmm.minister_name) AS minister_name,
     CONCAT(
         COALESCE(ms.name_yearbook, cmm.minister_name),
