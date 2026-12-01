@@ -19,8 +19,22 @@ def get_views(hmac_auth: str) -> str:
     )
     print(r.status_code)
     print(r.encoding)
-    return r.text
+    return r
 
+
+def get_view_details(hmac_auth: str, view: str) -> str:
+    """given a view, returns a json response with view details
+
+    Keyword-arguments:
+    hmac_auth -- output from sist_auth that provides a hashed string to authenticate
+    view -- string of the view id or name in Site Stacker
+    """
+    r = requests.get(
+        f"https://fmcusa.sitestacker.net/api/reports/views/{view}",
+        headers=hmac_auth,
+        timeout=30,
+    )
+    return r
 
 '''
 Code received on 2026-10-09 from JB (employed at sist)
