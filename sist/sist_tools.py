@@ -17,24 +17,43 @@ def get_views(hmac_auth: str) -> str:
         headers=hmac_auth,
         timeout=30,
     )
-    print(r.status_code)
-    print(r.encoding)
     return r
 
 
-def get_view_details(hmac_auth: str, view: str) -> str:
-    """given a view, returns a json response with view details
+def get_view_details(hmac_auth: str, view: str, response_timeout: int=30) -> str:
+    """given a view name, returns a json response with view details
 
     Keyword-arguments:
     hmac_auth -- output from sist_auth that provides a hashed string to authenticate
     view -- string of the view id or name in Site Stacker
+    max_time -- timeout in s
     """
     r = requests.get(
         f"https://fmcusa.sitestacker.net/api/reports/views/{view}",
         headers=hmac_auth,
-        timeout=30,
+        timeout=response_timeout,
     )
     return r
+
+
+def get_view_data(hmac_auth: str, view: str, response_timeout: int=30) -> str:
+    """given a view name, returns a json response with view data from Site Stacker report view
+
+    Keyword-arguments:
+    hmac_auth -- output from sist_auth that provides a hashed string to authenticate
+    view -- string of the view id or name in Site Stacker
+    max_time -- timeout in s
+    """
+
+    # TODO: ADD PROCESS WHERE STARTING POINT CAN BE ADDED (DEFAULT 0)
+
+    r = requests.get(
+        f"https://fmcusa.sitestacker.net/api/reports/views/{view}/data",
+        headers=hmac_auth,
+        timeout=response_timeout,
+    )
+    return r
+
 
 '''
 Code received on 2026-10-09 from JB (employed at sist)
