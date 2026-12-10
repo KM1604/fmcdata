@@ -36,23 +36,43 @@ def get_view_details(hmac_auth: str, view: str, response_timeout: int=30) -> str
     return r
 
 
-def get_view_data(hmac_auth: str, view: str, response_timeout: int=30) -> str:
+def get_view_data(hmac_auth: str, view: str, response_timeout: int=30, offset: int=0, limit: int=50) -> str:
     """given a view name, returns a json response with view data from Site Stacker report view
 
     Keyword-arguments:
     hmac_auth -- output from sist_auth that provides a hashed string to authenticate
     view -- string of the view id or name in Site Stacker
     max_time -- timeout in s
+    offset -- number of records to skip, used for reports exceeding a single API GET limit
     """
 
     # TODO: ADD PROCESS WHERE STARTING POINT CAN BE ADDED (DEFAULT 0)
-
+    payload={
+        'offset': offset,
+        'limit': limit
+    }
     r = requests.get(
         f"https://fmcusa.sitestacker.net/api/reports/views/{view}/data",
         headers=hmac_auth,
         timeout=response_timeout,
+        params=payload,
     )
     return r
+
+def get_view_rows(r):
+    '''returns the total rows given a site stacker view_data API response header
+
+    Keyword-arguments:
+    r -- full api response from reports/views/{view}/data/ endpoint
+    '''
+
+    total_rows = r.headers.get('Content-Range')
+    print(total_rows)
+    total_rows = total_rows[total_rows.find('total=')+6:total_rows.find(', order')]
+    print(total_rows)
+    total_rows = int(total_rows)
+    print(total_rows)
+    return total_rows
 
 
 '''
