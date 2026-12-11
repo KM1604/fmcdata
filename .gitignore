@@ -18,4 +18,5 @@ venv.bak/
 u*.sh
 u*.log
 
+*.db
 *__pycache__*
