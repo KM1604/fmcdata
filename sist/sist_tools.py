@@ -4,6 +4,7 @@ import polars as pl
 import requests
 
 from email.utils import formatdate
+from io import StringIO
 
 
 def get_views(hmac_auth: str) -> str:
@@ -42,8 +43,9 @@ def get_view_data(hmac_auth: str, view: str, response_timeout: int=30, offset: i
     Keyword-arguments:
     hmac_auth -- output from sist_auth that provides a hashed string to authenticate
     view -- string of the view id or name in Site Stacker
-    max_time -- timeout in s
+    response_timeout -- timeout in s
     offset -- number of records to skip, used for reports exceeding a single API GET limit
+    limit -- rows to request with each API request
     """
 
     # TODO: ADD PROCESS WHERE STARTING POINT CAN BE ADDED (DEFAULT 0)
@@ -59,19 +61,42 @@ def get_view_data(hmac_auth: str, view: str, response_timeout: int=30, offset: i
     )
     return r
 
+def get_view_all(hmac_auth: str, view: str, response_timeout: int=30, limit: int=50):
+    '''
+
+    Keyword-arguments:
+    hmac_auth -- output from sist_auth that provides a hashed string to authenticate
+    view -- string of the view id or name in Site Stacker
+    response_timeout -- timeout in s
+    limit -- rows to request with each API request
+    '''
+
+    offset=0
+    r = get_view_data(hmac_auth, view, offset=offset, limit=limit,)
+    total_rows = get_view_rows(r)
+    report = pl.read_json(StringIO(r.text))
+    print(f'querying {view} for data...', end='')
+
+    while offset + limit <= total_rows:
+        offset += limit
+        if (offset // limit) % 5 == 0:
+            print('.', end='')
+        r = get_view_data(hmac_auth, 'All Ministers', offset=offset, limit=limit,)
+        r_frame = pl.read_json(StringIO(r.text))
+        report = pl.concat([report, r_frame])
+    return report
+
+
 def get_view_rows(r):
     '''returns the total rows given a site stacker view_data API response header
 
     Keyword-arguments:
-    r -- full api response from reports/views/{view}/data/ endpoint
+    r -- full api response from Site Stacker reports/views/{view}/data/ endpoint
     '''
 
     total_rows = r.headers.get('Content-Range')
-    print(total_rows)
     total_rows = total_rows[total_rows.find('total=')+6:total_rows.find(', order')]
-    print(total_rows)
     total_rows = int(total_rows)
-    print(total_rows)
     return total_rows
 
 
